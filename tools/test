@@ -14,13 +14,19 @@ cd "$site"
 composer config minimum-stability alpha
 composer config prefer-stable true
 composer config allow-plugins true
-# The archive of Drupal 12 core has no test classes.
-composer config preferred-install.drupal/core source
 composer require --no-interaction --no-progress -W \
   "drupal/core-dev:$core" "drupal/commerce:$commerce" phpspec/prophecy-phpunit:^2
 
+# The archive of Drupal 12 core has no test classes, but its repository does.
+if [ ! -d web/core/tests ]; then
+  version=$(composer show --format=json drupal/core | php -r 'echo json_decode(stream_get_contents(STDIN))->versions[0];')
+  source=$(mktemp -d)
+  git clone -q --depth 1 --branch "$version" https://github.com/drupal/core "$source"
+  tar -C "$source" --exclude=.git -cf - . | tar -C web/core --skip-old-files -xf -
+fi
+
 target=web/modules/contrib/commerce_turmite
-rm -rf "$target"
+rm -rf "${target:?}"
 mkdir -p "$target"
 git -C "$module" ls-files -co --exclude-standard -z | tar -C "$module" --null -T - -cf - | tar -C "$target" -xf -
 
