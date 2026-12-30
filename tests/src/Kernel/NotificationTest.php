@@ -52,8 +52,10 @@ final class NotificationTest extends TurmiteKernelTestBase {
    */
   public function testRepeatAfterError(): void {
     $this->send('finished');
+    // The payment is saved, but nothing on the order is.
     $order = $this->loadOrder();
     $order->setTotalPaid(new Price('0', 'USD'));
+    $order->unsetData('paid_event_dispatched');
     $order->set('state', 'draft')->save();
     $this->assertSame(200, $this->send('finished'));
     $this->assertTrue($this->loadOrder()->isPaid());
