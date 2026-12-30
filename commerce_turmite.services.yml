@@ -1,0 +1,31 @@
+services:
+  _defaults:
+    autowire: true
+
+  logger.channel.commerce_turmite:
+    parent: logger.channel_base
+    arguments: ['commerce_turmite']
+    autowire: false
+
+  Drupal\commerce_turmite\InvoiceClient:
+    arguments:
+      $httpClient: '@http_client'
+
+  Drupal\commerce_turmite\OrderInvoices:
+    arguments:
+      $rounder: '@commerce_price.rounder'
+      $time: '@datetime.time'
+
+  Drupal\commerce_turmite\OrderLog:
+    arguments:
+      $logger: '@logger.channel.commerce_turmite'
+
+  Drupal\commerce_turmite\PaymentRecorder:
+    arguments:
+      $paymentOrderUpdater: '@commerce_payment.order_updater'
+
+  Drupal\commerce_turmite\EventSubscriber\IncompleteGatewaySubscriber:
+    tags:
+      - { name: event_subscriber }
+
+  Drupal\commerce_turmite\Hook\CommerceTurmiteHooks: ~

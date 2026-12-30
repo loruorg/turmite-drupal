@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Writes dist/commerce_turmite-VERSION.zip. VERSION is the first argument, or "dev".
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p dist
+rm -f "dist/commerce_turmite-${1:-dev}.zip"
+git archive --format=zip --prefix=commerce_turmite/ -o "dist/commerce_turmite-${1:-dev}.zip" HEAD
+echo "dist/commerce_turmite-${1:-dev}.zip"

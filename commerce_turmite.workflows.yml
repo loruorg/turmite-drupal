@@ -1,0 +1,36 @@
+commerce_turmite_payment:
+  id: commerce_turmite_payment
+  group: commerce_payment
+  label: 'Turmite'
+  states:
+    new:
+      label: 'New'
+    pending:
+      label: 'Waiting for confirmations'
+    partially_paid:
+      label: 'Partially paid'
+    review:
+      label: 'Needs review'
+    expired:
+      label: 'Expired'
+    completed:
+      label: 'Completed'
+    partially_refunded:
+      label: 'Partially refunded'
+    refunded:
+      label: 'Refunded'
+  transitions:
+    # The state_machine module needs transitions. The payment API does not use
+    # them.
+    receive:
+      label: 'Receive payment'
+      from: [new]
+      to: pending
+    complete:
+      label: 'Complete payment'
+      from: [new, pending, partially_paid, review, expired]
+      to: completed
+    refund:
+      label: 'Refund payment'
+      from: [completed, partially_refunded]
+      to: refunded

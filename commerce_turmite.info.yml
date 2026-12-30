@@ -1,0 +1,8 @@
+name: Commerce Turmite
+type: module
+description: 'Take Bitcoin, Monero, USDT and USDC in Drupal Commerce through your own Turmite server.'
+package: Commerce (contrib)
+core_version_requirement: ^10.5 || ^11.2 || ^12
+dependencies:
+  - commerce:commerce_checkout
+  - commerce:commerce_payment

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Installs Drupal, Commerce and the test tools in a new folder, then runs the checks of the drupal.org
+# pipeline on this module. Needs PHP with bcmath, gd and pdo_sqlite, and Composer.
+#
+#   tools/test CORE COMMERCE [FOLDER]     for example: tools/test '^11' '^3'
+set -euo pipefail
+module=$(cd "$(dirname "$0")/.." && pwd)
+core=$1 commerce=$2 site=${3:-$(mktemp -d)}
+
+if [ ! -f "$site/composer.json" ]; then
+  composer create-project --no-interaction --no-install "drupal/recommended-project:$core" "$site"
+fi
+cd "$site"
+composer config minimum-stability alpha
+composer config prefer-stable true
+composer config allow-plugins true
+composer require --no-interaction --no-progress -W \
+  "drupal/core-dev:$core" "drupal/commerce:$commerce" phpspec/prophecy-phpunit:^2
+
+target=web/modules/contrib/commerce_turmite
+rm -rf "$target"
+mkdir -p "$target"
+git -C "$module" ls-files -co --exclude-standard -z | tar -C "$module" --null -T - -cf - | tar -C "$target" -xf -
+
+vendor/bin/phpcs --standard=Drupal,DrupalPractice --extensions=php,module,inc,install,info.yml,yml,md "$target"
+vendor/bin/phpstan analyse --no-progress --memory-limit=1G -c "$target/phpstan.neon" "$target"
+export SIMPLETEST_DB=sqlite://localhost//tmp/commerce_turmite_test.sqlite SIMPLETEST_BASE_URL=http://localhost
+vendor/bin/phpunit -c web/core "$target"

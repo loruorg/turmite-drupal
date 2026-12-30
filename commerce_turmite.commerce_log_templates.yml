@@ -1,0 +1,12 @@
+turmite_invoice:
+  category: commerce_order
+  label: 'Turmite invoice'
+  template: '<p>{% trans %}Turmite invoice {{ invoice_id }} created.{% endtrans %}</p>'
+turmite_payment:
+  category: commerce_order
+  label: 'Turmite payment'
+  template: '<p>{% trans %}Turmite payment {{ payment_id }}: {{ status }}. Received {{ received }} of {{ due }} {{ currency }} on {{ network }}.{% endtrans %}</p>'
+turmite_review:
+  category: commerce_order
+  label: 'Turmite payment needs review'
+  template: '<p>{% trans %}Turmite payment {{ payment_id }} ({{ status }}) does not agree with the order: {{ fields }}. Examine it in the Turmite dashboard.{% endtrans %}</p>'

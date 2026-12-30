@@ -1,0 +1,15 @@
+# The default configuration of the drupal.org pipeline, and one more rule: old
+# core versions do not have the attribute classes, and PHP does not load them.
+parameters:
+  level: 0
+  fileExtensions:
+    - php
+    - module
+    - inc
+    - install
+    - theme
+    - profile
+  reportUnmatchedIgnoredErrors: false
+  ignoreErrors:
+    - "#^Unsafe usage of new static#"
+    - "#^Attribute class .+ does not exist#"

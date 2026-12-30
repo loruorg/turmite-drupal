@@ -1,0 +1,13 @@
+commerce_turmite.unconfirmed:
+  path: '/checkout/{commerce_order}/turmite/unconfirmed'
+  defaults:
+    _controller: '\Drupal\commerce_turmite\Controller\UnconfirmedPaymentController::page'
+    _title: 'Payment not confirmed yet'
+  requirements:
+    _custom_access: '\Drupal\commerce_checkout\Controller\CheckoutController::checkAccess'
+    commerce_order: \d+
+  options:
+    no_cache: TRUE
+    parameters:
+      commerce_order:
+        type: 'entity:commerce_order'

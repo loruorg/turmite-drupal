@@ -1,0 +1,33 @@
+{
+    "name": "drupal/commerce_turmite",
+    "description": "Drupal Commerce payment gateway for Bitcoin, Monero, USDT and USDC through your own Turmite server.",
+    "type": "drupal-module",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://turmite.com/docs/drupal-commerce/",
+    "keywords": [
+        "Drupal",
+        "Drupal Commerce",
+        "payment gateway",
+        "crypto payments",
+        "bitcoin",
+        "monero",
+        "usdt",
+        "usdc",
+        "turmite"
+    ],
+    "authors": [
+        {
+            "name": "Turmite",
+            "email": "contact@turmite.com",
+            "homepage": "https://turmite.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/loruorg/turmite-drupal/issues",
+        "source": "https://github.com/loruorg/turmite-drupal",
+        "docs": "https://turmite.com/docs/drupal-commerce/"
+    },
+    "require": {
+        "drupal/commerce": "^3.0 || ^4.0@alpha"
+    }
+}
