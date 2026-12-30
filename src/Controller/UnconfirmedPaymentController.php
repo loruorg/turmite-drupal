@@ -39,7 +39,7 @@ final class UnconfirmedPaymentController implements ContainerInjectionInterface 
       'message' => [
         '#type' => 'html_tag',
         '#tag' => 'p',
-        '#value' => $this->t('The payment is not confirmed yet. We place your order when the network confirms the payment. You can close this page.'),
+        '#value' => $this->t('We place your order when the network confirms the payment. You can close this page.'),
       ],
       '#attached' => ['http_header' => [['Refresh', self::RELOAD_SECONDS]]],
       '#cache' => ['max-age' => 0],
