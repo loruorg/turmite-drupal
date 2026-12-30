@@ -14,6 +14,8 @@ cd "$site"
 composer config minimum-stability alpha
 composer config prefer-stable true
 composer config allow-plugins true
+# Composer refuses packages with an advisory, also when no newer version exists. This is a test site.
+composer config policy.advisories.block false
 composer require --no-interaction --no-progress -W \
   "drupal/core-dev:$core" "drupal/commerce:$commerce" phpspec/prophecy-phpunit:^2
 
