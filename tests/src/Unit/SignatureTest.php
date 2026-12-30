@@ -54,7 +54,13 @@ final class SignatureTest extends UnitTestCase {
   public static function signatures(): iterable {
     $cases = json_decode((string) file_get_contents(__DIR__ . '/../../fixtures/signatures.json'), TRUE, 512, JSON_THROW_ON_ERROR);
     foreach ($cases as $case) {
-      yield $case['name'] => [$case['body'], $case['body_pretty'], $case['timestamp'], $case['signature_v1'], $case['secret']];
+      yield $case['name'] => [
+        $case['body'],
+        $case['body_pretty'],
+        $case['timestamp'],
+        $case['signature_v1'],
+        $case['secret'],
+      ];
     }
   }
 

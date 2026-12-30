@@ -23,9 +23,9 @@ final class TurmiteOffsiteForm extends PaymentOffsiteForm implements ContainerIn
   use StringTranslationTrait;
 
   public function __construct(
-    private readonly InvoiceClient $client,
-    private readonly OrderInvoices $invoices,
-    private readonly OrderLog $log,
+    protected InvoiceClient $client,
+    protected OrderInvoices $invoices,
+    protected OrderLog $log,
   ) {}
 
   /**
