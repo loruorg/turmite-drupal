@@ -6,6 +6,7 @@ namespace Drupal\commerce_turmite\Plugin\Commerce\PaymentGateway;
 
 use Drupal\commerce\Response\NeedsRedirectException;
 use Drupal\commerce_order\Entity\OrderInterface;
+use Drupal\commerce_order\OrderStorageInterface;
 use Drupal\commerce_payment\Attribute\CommercePaymentGateway;
 use Drupal\commerce_payment\Plugin\Commerce\PaymentGateway\OffsitePaymentGatewayBase;
 use Drupal\commerce_turmite\InvoiceClient;
@@ -13,6 +14,7 @@ use Drupal\commerce_turmite\Ipn;
 use Drupal\commerce_turmite\PaymentRecorder;
 use Drupal\commerce_turmite\PluginForm\TurmiteOffsiteForm;
 use Drupal\commerce_turmite\Signature;
+use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
@@ -39,6 +41,11 @@ class Turmite extends OffsitePaymentGatewayBase {
    * The settings that the gateway cannot work without.
    */
   private const REQUIRED_SETTINGS = ['site_url', 'api_key', 'ipn_secret'];
+
+  /**
+   * How many times an IPN waits for the lock of its order.
+   */
+  private const LOCK_TRIES = 10;
 
   /**
    * Saves the payments of an order.
@@ -191,23 +198,40 @@ class Turmite extends OffsitePaymentGatewayBase {
       return $this->answer(200);
     }
 
-    /** @var \Drupal\commerce_order\OrderStorageInterface $order_storage */
     $order_storage = $this->entityTypeManager->getStorage('commerce_order');
+    assert($order_storage instanceof OrderStorageInterface);
     $order_id = ctype_digit($ipn->orderId) ? (int) $ipn->orderId : 0;
-    if (!$order_id || !$order_storage->load($order_id)) {
-      $this->logger->warning('Turmite payment @payment has no order here.', ['@payment' => $ipn->paymentId]);
-      return $this->answer(404, 'The order was not found.');
-    }
-
-    // Two IPNs of an order can arrive at the same moment.
-    $order = $order_storage->loadForUpdate($order_id);
     try {
+      $order = $this->loadForUpdate($order_storage, $order_id);
+      if (!$order) {
+        $this->logger->warning('Turmite payment @payment has no order here.', ['@payment' => $ipn->paymentId]);
+        return $this->answer(404, 'The order was not found.');
+      }
       $this->paymentRecorder->record($order, $this->parentEntity, $ipn);
     }
     finally {
       $order_storage->releaseLock($order_id);
     }
     return $this->answer(200);
+  }
+
+  /**
+   * Loads an order and locks it, also when other IPNs of it arrive now.
+   *
+   * When a lock becomes free, only one of the waiting requests gets it, and
+   * Commerce throws an exception in the others.
+   */
+  private function loadForUpdate(OrderStorageInterface $order_storage, int $order_id): ?OrderInterface {
+    for ($try = 1; TRUE; $try++) {
+      try {
+        return $order_storage->loadForUpdate($order_id);
+      }
+      catch (EntityStorageException $e) {
+        if ($try === self::LOCK_TRIES) {
+          throw $e;
+        }
+      }
+    }
   }
 
   /**
