@@ -25,6 +25,7 @@ final class Ipn {
     public readonly string $actuallyPaid,
     public readonly string $payCurrency,
     public readonly string $network,
+    public readonly string $updatedAt,
   ) {}
 
   /**
@@ -63,6 +64,7 @@ final class Ipn {
       self::plainDecimal($get('actually_paid')),
       strtoupper($get('pay_currency')),
       strtoupper($get('network')),
+      $get('updated_at'),
     );
   }
 

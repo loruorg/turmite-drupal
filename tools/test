@@ -35,4 +35,6 @@ git -C "$module" ls-files -co --exclude-standard -z | tar -C "$module" --null -T
 vendor/bin/phpcs --standard=Drupal,DrupalPractice --extensions=php,module,inc,install,info.yml,yml,md "$target"
 vendor/bin/phpstan analyse --no-progress --memory-limit=1G -c "$target/phpstan.neon" "$target"
 export SIMPLETEST_DB=sqlite://localhost//tmp/commerce_turmite_test.sqlite SIMPLETEST_BASE_URL=http://localhost
+# PHPUnit of Drupal 10 fails on each deprecation, also of Commerce.
+[[ $core == ^10* ]] && export SYMFONY_DEPRECATIONS_HELPER=disabled
 vendor/bin/phpunit -c web/core "$target"

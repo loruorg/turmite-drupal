@@ -66,6 +66,10 @@ final class PaymentRecorder {
     if ($payment?->getRemoteState() === $ipn->status && $ipn->status !== 'partially_paid') {
       return;
     }
+    // IPNs can arrive in the wrong order.
+    if ($payment && $ipn->status !== 'finished' && $ipn->updatedAt < (string) $payment->get('turmite_updated_at')->value) {
+      return;
+    }
 
     $differences = $this->differences($order, $ipn);
     if ($differences) {
@@ -141,7 +145,10 @@ final class PaymentRecorder {
    * Saves a payment with a new state.
    */
   private function save(OrderInterface $order, PaymentInterface $payment, string $state, Ipn $ipn): void {
-    $payment->setState($state)->setRemoteState($ipn->status)->save();
+    $payment->setState($state)
+      ->setRemoteState($ipn->status)
+      ->set('turmite_updated_at', $ipn->updatedAt)
+      ->save();
     $this->log->paymentChanged($order, $ipn);
   }
 
@@ -169,7 +176,10 @@ final class PaymentRecorder {
     // Without an invoice of this order, the price of the payment is unknown.
     if ($payment || $this->invoices->price($order, $ipn->invoiceId)) {
       $payment ??= $this->create($order, $gateway, $ipn);
-      $payment->setState('review')->setRemoteState($ipn->status)->save();
+      $payment->setState('review')
+        ->setRemoteState($ipn->status)
+        ->set('turmite_updated_at', $ipn->updatedAt)
+        ->save();
     }
     $this->log->paymentNeedsReview($order, $ipn, $differences);
   }

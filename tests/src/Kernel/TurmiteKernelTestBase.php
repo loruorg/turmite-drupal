@@ -57,6 +57,8 @@ abstract class TurmiteKernelTestBase extends OrderKernelTestBase {
     parent::setUp();
     $this->installEntitySchema('commerce_payment');
     $this->installEntitySchema('commerce_log');
+    $payment_type = $this->container->get('entity_type.manager')->getDefinition('commerce_payment');
+    $this->container->get('entity.bundle_plugin_installer')->installBundles($payment_type, ['commerce_turmite']);
     $this->installConfig(['commerce_checkout', 'commerce_payment', 'commerce_log']);
 
     $this->gateway = PaymentGateway::create([

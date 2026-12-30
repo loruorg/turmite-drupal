@@ -77,6 +77,19 @@ final class NotificationTest extends TurmiteKernelTestBase {
   }
 
   /**
+   * Tests that an earlier status does not replace a newer one.
+   */
+  public function testWrongOrder(): void {
+    $this->send('partially_paid', ['updated_at' => '2026-10-23T12:14:03.512Z']);
+    $this->send('confirming', ['updated_at' => '2026-10-23T12:13:59.001Z']);
+    $this->assertSame('partially_paid', $this->loadPayments()[self::PAYMENT_ID]->getState()->getId());
+    $this->send('confirming', ['updated_at' => '2026-10-23T12:20:00.000Z']);
+    $this->assertSame('pending', $this->loadPayments()[self::PAYMENT_ID]->getState()->getId());
+    $this->send('finished', ['updated_at' => '2026-10-23T12:19:00.000Z']);
+    $this->assertTrue($this->loadOrder()->isPaid());
+  }
+
+  /**
    * Tests a payment in two parts.
    */
   public function testPartialPayment(): void {
