@@ -28,6 +28,6 @@
         "docs": "https://turmite.com/docs/drupal-commerce/"
     },
     "require": {
-        "drupal/commerce": "^3.0 || ^4.0@alpha"
+        "drupal/commerce": "^3.0 || ^4.0"
     }
 }
