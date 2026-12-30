@@ -48,6 +48,20 @@ final class NotificationTest extends TurmiteKernelTestBase {
   }
 
   /**
+   * Tests that a repeated IPN repairs an order that was not saved.
+   */
+  public function testRepeatAfterError(): void {
+    $this->send('finished');
+    $order = $this->loadOrder();
+    $order->setTotalPaid(new Price('0', 'USD'));
+    $order->set('state', 'draft')->save();
+    $this->assertSame(200, $this->send('finished'));
+    $this->assertTrue($this->loadOrder()->isPaid());
+    $this->assertSame('completed', $this->loadOrder()->getState()->getId());
+    $this->assertCount(1, $this->loadPayments());
+  }
+
+  /**
    * Tests that a late delivery does not undo a paid order.
    */
   public function testLateDeliveries(): void {

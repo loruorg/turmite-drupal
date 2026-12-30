@@ -53,14 +53,17 @@ final class PaymentRecorder {
    */
   public function record(OrderInterface $order, PaymentGatewayInterface $gateway, Ipn $ipn): void {
     $payment = $this->load($order, $gateway, $ipn);
-    if ($payment && $payment->getRemoteState() === $ipn->status && $ipn->status !== 'partially_paid') {
+    $state = $payment?->getState()->getId();
+    if (in_array($state, self::PAID_STATES, TRUE)) {
+      if ($ipn->status === 'refunded' && $state !== 'refunded') {
+        $payment->setRefundedAmount($payment->getAmount());
+        $this->save($order, $payment, 'refunded', $ipn);
+      }
+      // A repeated IPN also repairs an order that could not be saved before.
+      $this->countPayments($order, $gateway);
       return;
     }
-
-    if ($payment && in_array($payment->getState()->getId(), self::PAID_STATES, TRUE)) {
-      if ($ipn->status === 'refunded') {
-        $this->refund($order, $payment, $ipn);
-      }
+    if ($payment?->getRemoteState() === $ipn->status && $ipn->status !== 'partially_paid') {
       return;
     }
 
@@ -69,7 +72,8 @@ final class PaymentRecorder {
       $this->holdForReview($order, $gateway, $payment, $ipn, $differences);
     }
     elseif ($ipn->status === 'finished') {
-      $this->complete($order, $gateway, $payment ?? $this->create($order, $gateway, $ipn), $ipn);
+      $this->save($order, $payment ?? $this->create($order, $gateway, $ipn), 'completed', $ipn);
+      $this->countPayments($order, $gateway);
     }
     elseif ($ipn->status === 'refunded') {
       // The payment never counted for the order. This state also keeps a late
@@ -134,7 +138,7 @@ final class PaymentRecorder {
   }
 
   /**
-   * Saves a payment that is not complete.
+   * Saves a payment with a new state.
    */
   private function save(OrderInterface $order, PaymentInterface $payment, string $state, Ipn $ipn): void {
     $payment->setState($state)->setRemoteState($ipn->status)->save();
@@ -142,10 +146,9 @@ final class PaymentRecorder {
   }
 
   /**
-   * Counts a finished payment for the order. Commerce then places the order.
+   * Updates the paid total of the order. Commerce then places a paid order.
    */
-  private function complete(OrderInterface $order, PaymentGatewayInterface $gateway, PaymentInterface $payment, Ipn $ipn): void {
-    $this->save($order, $payment, 'completed', $ipn);
+  private function countPayments(OrderInterface $order, PaymentGatewayInterface $gateway): void {
     if ($order->getState()->getId() === 'draft') {
       // Commerce places a paid order only when its gateway is an off-site one.
       // The customer can have selected another one after this invoice.
@@ -153,15 +156,6 @@ final class PaymentRecorder {
     }
     // An error in this step must give Turmite a 500, so do not wait until the
     // end of the request.
-    $this->paymentOrderUpdater->updateOrder($order, TRUE);
-  }
-
-  /**
-   * Records a refund that was made in Turmite.
-   */
-  private function refund(OrderInterface $order, PaymentInterface $payment, Ipn $ipn): void {
-    $payment->setRefundedAmount($payment->getAmount());
-    $this->save($order, $payment, 'refunded', $ipn);
     $this->paymentOrderUpdater->updateOrder($order, TRUE);
   }
 
