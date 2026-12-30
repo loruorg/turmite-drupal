@@ -1,3 +1,5 @@
+endtrans
+monero
 turmite
 usdc
 usdt
