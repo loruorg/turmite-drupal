@@ -10,3 +10,5 @@ variables:
   OPT_IN_TEST_PREVIOUS_MAJOR: 1
   OPT_IN_TEST_NEXT_MAJOR: 1
   _CSPELL_IGNORE_PATHS: 'tests/fixtures/*'
+  # Commerce and Address still use interfaces that Drupal 11 deprecates. PHPStan reports our own use of them.
+  _RUNTESTS_EXTRA: '--suppress-deprecations'
