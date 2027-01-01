@@ -35,8 +35,8 @@ This module requires the following:
 
 ## Installation
 
-Install as you would normally install a contributed Drupal module. For further
-information, see
+Run `composer require drupal/commerce_turmite` in the folder of your site, then
+install the module in **Extend**. For further information, see
 [Installing Drupal Modules](https://www.drupal.org/docs/extending-drupal/installing-drupal-modules).
 
 ## Configuration
