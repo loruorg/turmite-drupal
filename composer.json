@@ -23,8 +23,8 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/loruorg/turmite-drupal/issues",
-        "source": "https://github.com/loruorg/turmite-drupal",
+        "issues": "https://github.com/turmitehq/turmite-drupal/issues",
+        "source": "https://github.com/turmitehq/turmite-drupal",
         "docs": "https://turmite.com/docs/drupal-commerce/"
     },
     "require": {

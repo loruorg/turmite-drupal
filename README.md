@@ -10,7 +10,7 @@ your server completes the payment in Commerce.
 
 For a full description, visit the [project
 page](https://www.drupal.org/project/commerce_turmite). To report a problem, use
-the [issue queue](https://github.com/loruorg/turmite-drupal/issues).
+the [issue queue](https://github.com/turmitehq/turmite-drupal/issues).
 
 ## Table of contents
 
